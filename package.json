@@ -1,0 +1,35 @@
+{
+  "name": "kaste",
+  "version": "1.0.0",
+  "description": "Kaste — 100% offline drag-and-drop file converter and compressor for images, videos, and PDFs",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node launch.js",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "lv.kristofers.kaste",
+    "productName": "Kaste",
+    "files": ["electron/**/*", "src/**/*", "assets/**/*"],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**/*",
+      "node_modules/sharp/**/*",
+      "node_modules/@img/**/*"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": ["portable"]
+    },
+    "portable": {
+      "artifactName": "Kaste.exe"
+    }
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.34.1"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

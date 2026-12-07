@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaste</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="../assets/icon.png" alt="Kaste" />
+        <div class="brand-text">
+          <h1>Kaste</h1>
+          <span class="brand-sub">Offline Converter &amp; Compressor</span>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <span class="offline-pill">
+          <span class="offline-dot"></span>
+          100% Local
+        </span>
+        <button class="btn btn-ghost btn-sm" id="addFilesBtn">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          Add files
+        </button>
+        <button class="btn btn-ghost btn-sm" id="tourTriggerBtn" title="Quick tutorial">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          Guide
+        </button>
+        <button class="btn btn-secondary btn-sm" id="settingsToggleBtn" title="Open Settings">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace (Full-width clean white stage!) -->
+    <main class="workspace">
+      <section class="main-column">
+        <!-- Dropzone -->
+        <div class="dropzone" id="dropzone" role="button" tabindex="0">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          </div>
+          <h2>Drop images, videos, or PDFs here</h2>
+          <p>PNG, JPG, WebP, AVIF, MP4, WebM, MOV, GIF, PDF — or click to browse</p>
+        </div>
+
+        <!-- Queue List -->
+        <div class="queue-wrap" id="queueWrap" hidden>
+          <div class="queue-header">
+            <span class="queue-title" id="queueTitle">0 files</span>
+            <div class="queue-header-actions">
+              <button class="btn btn-text btn-xs" id="mergePdfsBtn" hidden>Merge PDFs</button>
+              <button class="btn btn-text btn-xs" id="clearQueueBtn">Clear all</button>
+            </div>
+          </div>
+
+          <div class="queue-list" id="queueList"></div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="action-bar" id="actionBar">
+          <div class="summary-text" id="summaryText">
+            Files never leave your computer.
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-primary" id="convertAllBtn" disabled>
+              Convert all
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-Over Settings Drawer (Hidden by default) -->
+  <div class="drawer-backdrop" id="settingsBackdrop" hidden></div>
+  <aside class="settings-drawer" id="settingsDrawer" aria-label="Settings" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2>Settings</h2>
+        <p class="drawer-sub">Quality, metadata &amp; output folder</p>
+      </div>
+      <button class="btn btn-ghost btn-sm icon-only" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="inspector-section">
+        <div class="section-header">
+          <h3>Images</h3>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="qualityRange">Quality</label>
+            <span class="value-tag" id="qualityValue">82%</span>
+          </div>
+          <input type="range" id="qualityRange" min="20" max="100" value="82" />
+        </div>
+
+        <div class="field">
+          <label for="maxWidthSelect">Max width</label>
+          <select id="maxWidthSelect">
+            <option value="0" selected>Original size</option>
+            <option value="2560">2560 px (QHD)</option>
+            <option value="1920">1920 px (Full HD)</option>
+            <option value="1280">1280 px (HD)</option>
+            <option value="800">800 px (Web)</option>
+          </select>
+        </div>
+
+        <label class="inline-check" style="margin-top: 10px;">
+          <input type="checkbox" id="stripExifCheck" checked />
+          <span>Strip EXIF &amp; GPS metadata</span>
+        </label>
+      </div>
+
+      <div class="inspector-section">
+        <div class="section-header">
+          <h3>Video</h3>
+        </div>
+
+        <div class="field">
+          <label for="videoPresetSelect">Compression</label>
+          <select id="videoPresetSelect">
+            <option value="high">High quality</option>
+            <option value="balanced" selected>Balanced (recommended)</option>
+            <option value="compact">Compact / Web</option>
+          </select>
+        </div>
+        <p class="helper-text">Converts Kadrs .webm recordings to .mp4 or GitHub README .gif offline.</p>
+      </div>
+
+      <div class="inspector-section">
+        <div class="section-header">
+          <h3>PDF</h3>
+        </div>
+
+        <label class="inline-check">
+          <input type="checkbox" id="stripPdfMetaCheck" checked />
+          <span>Strip author &amp; metadata</span>
+        </label>
+        <p class="helper-text">Rebuilds PDF streams to optimize size. Drop 2+ PDFs to merge them.</p>
+      </div>
+
+      <div class="inspector-section">
+        <div class="section-header">
+          <h3>Output Folder</h3>
+        </div>
+
+        <div class="output-folder-box">
+          <span class="output-folder-path" id="outputFolderPath">Same as original</span>
+          <div class="output-folder-actions">
+            <button class="btn btn-secondary btn-xs" id="chooseFolderBtn">Choose…</button>
+            <button class="btn btn-text btn-xs" id="resetFolderBtn" hidden>Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Classic Step-by-Step Tutorial Overlay -->
+  <div class="tour-backdrop" id="tourBackdrop" hidden>
+    <div class="tour-spotlight" id="tourSpotlight" hidden></div>
+    <div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+      <div class="tour-top">
+        <span class="tour-step-badge" id="tourStepBadge">Step 1 of 4</span>
+        <button class="btn btn-text btn-xs" id="tourSkipBtn">Skip</button>
+      </div>
+      <h3 class="tour-title" id="tourTitle"></h3>
+      <p class="tour-desc" id="tourDesc"></p>
+      <div class="tour-chips" id="tourChips" hidden></div>
+      <div class="tour-footer">
+        <div class="tour-dots" id="tourDots"></div>
+        <div class="tour-nav">
+          <button class="btn btn-secondary btn-sm" id="tourBackBtn" hidden>Back</button>
+          <button class="btn btn-primary btn-sm" id="tourNextBtn">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
